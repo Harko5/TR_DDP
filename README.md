@@ -1,95 +1,217 @@
-# Penjelasan Per Program (Lengkap)
+# Program (TR.c)
 
-Dokumen ini menjelaskan setiap program (menu) pada `program.c`. Untuk tiap program dibahas: deskripsi, input dan validasi, variabel dan fungsi, algoritma, diagram alur, contoh jalannya, dan catatan.
+Program konsol berbasis **bahasa C** untuk **Windows** dengan menu login, tampilan berwarna, dan animasi. Semua tampilan berada di tengah layar terminal, dan setiap menu punya warna latar sendiri agar mudah dibaca.
 
-Daftar isi:
-1. Rumah Pola
-2. Gunting Batu Kertas
-3. Bendera
-4. Author
-5. Exit
-6. Penitipan Hewan
-7. Fungsi bantu yang dipakai bersama
-8. Alur Keseluruhan
+## Daftar Isi
+
+1. [Fitur](#fitur)
+2. [Persyaratan](#persyaratan)
+3. [Akun Login](#akun-login)
+4. [Penjelasan Per Program](#penjelasan-per-program)
+   - [Login](#0-login)
+   - [Rumah Pola](#1-rumah-pola)
+   - [Gunting Batu Kertas](#2-gunting-batu-kertas)
+   - [Bendera](#3-bendera)
+   - [Author](#4-author)
+   - [Exit](#5-exit)
+   - [Penitipan Hewan](#6-penitipan-hewan)
+5. [Fungsi Bantu yang Dipakai Bersama](#fungsi-bantu-yang-dipakai-bersama)
+6. [Alur Keseluruhan](#alur-keseluruhan)
+7. [Struktur Kode](#struktur-kode)
+8. [Catatan](#catatan)
 
 ---
 
-## 1. Rumah Pola
+## Fitur
 
-### Deskripsi
-Menggambar rumah dari karakter pilihan pengguna. Rumah terdiri dari atap berbentuk segitiga, dinding, dan alas.
+| No | Menu | Deskripsi |
+|----|------|-----------|
+| 1 | **Rumah Pola** | Menggambar rumah dari karakter pilihan (cerobong, atap, dan dinding) sesuai tinggi yang dimasukkan. |
+| 2 | **Gunting Batu Kertas** | Bermain melawan komputer, lengkap dengan papan skor (menang, kalah, seri). |
+| 3 | **Bendera** | Menggambar bendera merah putih dengan tinggi yang bisa diatur. |
+| 4 | **Author** | Menampilkan data pembuat program. |
+| 5 | **Exit** | Keluar dari program. |
+| 6 | **Penitipan Hewan** | Sistem CRUD penitipan hewan (tambah, lihat, ubah, hapus) dengan penyimpanan ke file. |
 
-### Input dan validasi
+### Fitur umum
+- **Login** dengan username dan password. Password tampil sebagai `*`, dan ada 3 kali kesempatan.
+- **Layout di tengah** layar secara mendatar dan menurun, menyesuaikan ukuran jendela terminal.
+- **Warna latar berbeda** untuk tiap menu, dengan warna teks yang kontras.
+- **Animasi**: splash screen, efek mengetik, spinner, progress bar, dan pola yang tampil baris demi baris.
+- **Khusus Windows**: memakai fungsi Windows (`windows.h` dan `conio.h`).
+
+## Persyaratan
+
+- **Windows 10 atau 11**
+- Compiler C untuk Windows (**MinGW-w64 / GCC** direkomendasikan)
+- **Windows Terminal** atau PowerShell, agar warna ANSI 256 warna tampil dengan benar (CMD lama kurang disarankan)
+
+## Akun Login
+
+| Username | Password |
+|----------|----------|
+| `admin` | `admin123` |
+
+Untuk menambah atau mengubah akun, edit array `DAFTAR_AKUN` di `TR.c`:
+
+```c
+static const Akun DAFTAR_AKUN[] = {
+    {"admin",    "admin123"},
+    {"kelompok", "12345"}
+};
+```
+
+---
+
+## Penjelasan Per Program
+
+Bagian ini menjelaskan setiap program (menu) pada `TR.c`. Untuk tiap program dibahas: deskripsi, input dan validasi, variabel dan fungsi, algoritma, diagram alur, contoh jalannya, dan catatan.
+
+---
+
+### 0. Login
+
+#### Deskripsi
+Gerbang masuk program. Pengguna harus memasukkan username dan password yang cocok dengan salah satu akun sebelum bisa membuka menu utama.
+
+#### Input dan validasi
 | Input | Aturan | Jika salah |
 |-------|--------|-----------|
-| Tinggi | Angka 1-30 | Diminta mengulang, ada pesan kesalahan |
-| Bahan | Minimal 1 karakter (huruf, angka, simbol). Hanya karakter pertama dipakai | Diminta mengulang jika kosong |
-| Pilihan akhir | `U` untuk ulang, selain itu kembali ke menu | - |
+| Username | Harus sama persis dengan salah satu akun (huruf besar dan kecil dibedakan) | Animasi gagal, sisa kesempatan berkurang |
+| Password | Harus sama persis dengan password akun tersebut. Tampil sebagai `*` saat diketik | Sama seperti di atas |
 
-### Variabel dan fungsi
+Kesempatan login: **3 kali** (`MAKS_PERCOBAAN`). Setelah gagal 3 kali, muncul "Akses ditolak" dan program berhenti.
+
+#### Variabel dan fungsi
 | Nama | Fungsi |
 |------|--------|
-| `tinggi` | Tinggi atap dan tinggi dinding |
+| `user`, `pass` | Teks username dan password yang diketik |
+| `percobaan` | Penghitung percobaan login (1 sampai 3) |
+| `penggunaAktif` | Menyimpan username yang berhasil login, ditampilkan di menu utama |
+| `cekAkun(user, pass)` | Mengembalikan 1 jika pasangan username dan password ada di `DAFTAR_AKUN` |
+| `bacaPassword()` | Membaca password dengan tampilan `*` (memakai `_getch` dari `conio.h`) |
+| `animasiLoginSukses()` / `animasiLoginGagal()` | Animasi hasil login |
+| `login()` | Mengatur seluruh proses, mengembalikan 1 (berhasil) atau 0 (gagal 3 kali) |
+
+#### Algoritma
+```
+untuk percobaan = 1 sampai 3:
+    tampilkan form login
+    baca username
+    baca password (tampil '*')
+    jika cekAkun(username, password):
+        simpan username ke penggunaAktif
+        animasi sukses
+        kembalikan 1
+    selain itu:
+        animasi gagal (tampilkan sisa percobaan)
+tampilkan "Akses ditolak"
+kembalikan 0
+```
+
+#### Diagram alur
+```
+Mulai -> form login -> cekAkun
+      --cocok--> animasi sukses -> menu utama
+      --salah--> animasi gagal -> percobaan < 3 ? --ya--> form login
+                                                  --tidak--> "Akses ditolak" -> Selesai
+```
+
+#### Catatan
+- Password dibaca dengan `_getch()`, sehingga karakter yang diketik tidak tampil di layar.
+- Setiap percobaan menampilkan teks "Percobaan ke-X dari 3".
+
+---
+
+### 1. Rumah Pola
+
+#### Deskripsi
+Menggambar rumah dari karakter pilihan pengguna. Rumah terdiri dari cerobong, atap berbentuk trapesium, dan dinding. Bagian kiri dan kanan tiap bentuk diberi warna berbeda.
+
+#### Input dan validasi
+| Input | Aturan | Jika salah |
+|-------|--------|-----------|
+| Tinggi | Angka 1-25 | Diminta mengulang, ada pesan kesalahan |
+| Bahan | Minimal 1 karakter (huruf, angka, simbol), tidak boleh kosong atau spasi. Hanya karakter pertama dipakai | Diminta mengulang |
+| Pilihan akhir | `U` untuk ulang, selain itu kembali ke menu | - |
+
+Layar input juga menampilkan saran **tinggi maksimal** agar pola muat di jendela terminal.
+
+#### Variabel dan fungsi
+| Nama | Fungsi |
+|------|--------|
+| `tinggi` | Dasar semua ukuran rumah |
 | `inputBahan`, `bahan` | Teks yang diketik dan karakter pertamanya |
-| `lebar` | Lebar rumah = `2 * tinggi - 1` |
-| `gambarRumah(out, tinggi, bahan)` | Mencetak rumah ke `out` (layar atau file) |
+| `lebar` | Lebar dinding = `5 * tinggi` |
+| `atapAtas` | Lebar baris atap paling atas = `lebar - 2 * (tinggi - 1)` |
+| `maks` | Saran tinggi maksimal = `(tinggi layar - 4) / 3`, dibatasi 1 sampai 25 |
+| `barisPola(indent, lebar, bahan, wKiri, wKanan)` | Mencetak satu baris pola. Separuh kiri berwarna `wKiri`, separuh kanan `wKanan` |
+| `gambarRumah(tinggi, bahan)` | Menggambar cerobong, atap, lalu dinding |
 | `rumahPola()` | Mengatur input, pemanggilan gambar, dan pengulangan |
 
-### Algoritma
+#### Ukuran bentuk
+| Bagian | Lebar | Jumlah baris | Warna (kiri / kanan) |
+|--------|-------|--------------|----------------------|
+| Cerobong | `tinggi` | `tinggi - 1` | abu-abu |
+| Atap | `atapAtas`, bertambah 2 per baris sampai `lebar` | `tinggi` | hijau / cyan |
+| Dinding | `5 * tinggi` | `tinggi` | merah / putih |
+
+Total tinggi gambar = `3 * tinggi - 1` baris.
+
+#### Algoritma
 ```
 baca tinggi
 baca bahan
-lebar = 2 * tinggi - 1
+lebar    = 5 * tinggi
+atapAtas = lebar - 2 * (tinggi - 1)
 
-ATAP:   untuk i = 1 sampai tinggi
-            cetak (tinggi - i) spasi
-            cetak (2*i - 1) bahan
-DINDING: ulangi tinggi kali
-            cetak bahan                        (kolom paling kiri)
-            jika lebar > 1:
-                cetak (lebar - 2) spasi
-                cetak bahan                    (kolom paling kanan)
-ALAS:   cetak lebar bahan
+CEROBONG: ulangi (tinggi - 1) kali
+              cetak 'tinggi' bahan, geser (tinggi - 1) spasi dari kiri
+ATAP:     untuk i = 0 sampai tinggi - 1
+              cetak (atapAtas + 2*i) bahan
+              geser ((tinggi - 1) - i) spasi dari kiri
+DINDING:  ulangi tinggi kali
+              cetak 'lebar' bahan, tanpa geser
 ```
 
-### Diagram alur
+#### Diagram alur
 ```
-Mulai -> baca tinggi -> baca bahan -> gambar atap -> gambar dinding
-      -> gambar alas -> tanya U/X --U--> (kembali ke baca tinggi)
-                                  --X--> Selesai
+Mulai -> baca tinggi -> baca bahan -> gambar cerobong -> gambar atap
+      -> gambar dinding -> tanya U/X --U--> (kembali ke baca tinggi)
+                                     --X--> Selesai
 ```
 
-### Contoh
+#### Contoh
 Tinggi 3, bahan `#`:
 ```
-  #
- ###
-#####
-#   #
-#   #
-#   #
-#####
+  ###
+  ###
+  ###########
+ #############
+###############
+###############
+###############
+###############
 ```
-Tinggi 1, bahan `*` (kasus paling kecil):
+Tinggi 1, bahan `*` (kasus paling kecil, cerobong tidak punya baris):
 ```
-*
-*
-*
+*****
+*****
 ```
-(Untuk tinggi 1, lebar hanya 1 karakter, jadi atap, dinding, dan alas masing-masing satu karakter.)
 
-### Catatan
-- Dinding sejajar dengan tepi atap dan alas karena kolom kiri = 0 dan kolom kanan = `lebar - 1`.
-- Tinggi dinding sama dengan tinggi atap.
+#### Catatan
+- Sisi kiri cerobong sejajar dengan tepi kiri baris atap paling atas.
+- Setiap sisi atap melebar 1 karakter per baris, dan baris atap paling bawah selebar dinding.
+- Pola ditampilkan baris demi baris sebagai animasi.
 
 ---
 
-## 2. Gunting Batu Kertas
+### 2. Gunting Batu Kertas
 
-### Deskripsi
+#### Deskripsi
 Permainan melawan komputer yang berjalan terus sampai pemain keluar. Setiap ronde, komputer memilih acak dan hasilnya (menang, kalah, seri) dicatat di papan skor.
 
-### Input dan validasi
+#### Input dan validasi
 Input diterima dalam beberapa bentuk, huruf besar atau kecil sama saja:
 
 | Pilihan | Input yang diterima |
@@ -101,7 +223,7 @@ Input diterima dalam beberapa bentuk, huruf besar atau kecil sama saja:
 
 Input lain (misalnya `abc` atau `7`) menampilkan "Pilihan tidak dikenali" dan ronde diulang tanpa mengubah skor.
 
-### Variabel dan fungsi
+#### Variabel dan fungsi
 | Nama | Fungsi |
 |------|--------|
 | `pemain`, `komputer` | Pilihan masing-masing sebagai angka: **0 = Batu, 1 = Gunting, 2 = Kertas** |
@@ -111,7 +233,7 @@ Input lain (misalnya `abc` atau `7`) menampilkan "Pilihan tidak dikenali" dan ro
 | `tafsirPilihan(masukan)` | Mengubah teks input menjadi 0, 1, 2 (pilihan), 9 (keluar), atau -1 (tidak dikenali) |
 | `ubahKeHurufKecil()` | Menyeragamkan huruf agar "BATU" dan "batu" sama |
 
-### Algoritma
+#### Algoritma
 ```
 menang = kalah = seri = 0
 ulangi selamanya:
@@ -129,7 +251,7 @@ ulangi selamanya:
 tampilkan skor akhir
 ```
 
-### Mengapa rumus `(pemain - komputer + 3) % 3` benar
+#### Mengapa rumus `(pemain - komputer + 3) % 3` benar
 Urutan 0 (Batu), 1 (Gunting), 2 (Kertas) dibuat **melingkar**, dan setiap pilihan mengalahkan pilihan yang tepat setelahnya: Batu > Gunting > Kertas > Batu. Selisih dua pilihan dalam modulo 3 langsung menunjukkan siapa yang menang. Tambahan `+ 3` mencegah hasil negatif.
 
 Tabel lengkap seluruh 9 kemungkinan:
@@ -140,7 +262,7 @@ Tabel lengkap seluruh 9 kemungkinan:
 | **Gunting (1)** | 1 -> Kalah | 0 -> Seri | 2 -> Menang |
 | **Kertas (2)** | 2 -> Menang | 1 -> Kalah | 0 -> Seri |
 
-### Diagram alur
+#### Diagram alur
 ```
 Mulai -> tampilkan skor -> baca pilihan -> tafsirkan
    |-- 9 (keluar) --------------------------> skor akhir -> Selesai
@@ -149,7 +271,7 @@ Mulai -> tampilkan skor -> baca pilihan -> tafsirkan
                -> tampilkan hasil -> kembali ke tampilkan skor
 ```
 
-### Contoh sesi
+#### Contoh sesi
 ```
 Skor -> Menang: 0 | Kalah: 0 | Seri: 0
 Kamu mau pake apa? : batu
@@ -161,91 +283,94 @@ Hasil: KAMU MENANG!
 ```
 Setelah ENTER, ronde berikutnya menampilkan `Menang: 1 | Kalah: 0 | Seri: 0`.
 
-### Catatan
+#### Catatan
 - `srand(time(NULL))` di `main()` dipanggil sekali agar urutan acak berbeda setiap program dijalankan.
+- Saat komputer memilih, ada animasi spinner sebelum pilihannya ditampilkan.
 - Dengan rumus modulo, logika tetap sama jika pilihan ditambah (misalnya versi 5 pilihan), cukup menyesuaikan angka 3.
 
 ---
 
-## 3. Bendera
+### 3. Bendera
 
-### Deskripsi
-Menggambar bendera merah putih di terminal memakai warna latar. Setengah atas putih, setengah bawah merah.
+#### Deskripsi
+Menggambar bendera merah putih di terminal memakai warna latar. Setengah atas merah, setengah bawah putih.
 
-### Input dan validasi
-Tinggi bendera, angka 1-50. Di luar rentang atau bukan angka, pengguna diminta mengulang.
+#### Input dan validasi
+Tinggi bendera, angka 1-50. Di luar rentang atau bukan angka, pengguna diminta mengulang. Layar input menampilkan saran tinggi maksimal agar bendera muat di jendela terminal.
 
-### Variabel
+#### Variabel
 | Nama | Fungsi |
 |------|--------|
 | `tinggi` | Jumlah baris bendera |
-| `batasPutih` | Jumlah baris putih = `(tinggi + 1) / 2` |
-| `i`, `j` | Penghitung baris dan kolom |
+| `batasMerah` | Jumlah baris merah = `(tinggi + 1) / 2` |
+| `LEBAR_BENDERA` | Lebar bendera, 40 kolom |
+| `i` | Penghitung baris |
 
-### Kode warna ANSI yang dipakai
+#### Kode warna ANSI yang dipakai
 | Kode | Efek |
 |------|------|
-| `\033[37;47m` | Teks dan latar putih |
-| `\033[31;41m` | Teks dan latar merah |
-| `\033[0m` | Mengembalikan warna normal |
+| `\033[48;5;196m` | Latar merah |
+| `\033[48;5;255m` | Latar putih |
+| `\033[0m` / warna tema | Mengembalikan warna normal setelah tiap baris |
 
-### Algoritma
+#### Algoritma
 ```
 baca tinggi
-batasPutih = (tinggi + 1) / 2
+batasMerah = (tinggi + 1) / 2
 untuk i = 0 sampai tinggi - 1:
-    jika i < batasPutih: nyalakan warna putih
-    selain itu:          nyalakan warna merah
-    cetak 20 x "  " (40 spasi berlatar warna)
+    jika i < batasMerah: nyalakan latar merah
+    selain itu:          nyalakan latar putih
+    cetak 40 spasi berlatar warna
     kembalikan warna normal, pindah baris
 ```
 
-### Pembagian warna menurut tinggi
-| Tinggi | Baris putih | Baris merah |
+#### Pembagian warna menurut tinggi
+| Tinggi | Baris merah | Baris putih |
 |--------|-------------|-------------|
 | 1 | 1 | 0 |
 | 4 | 2 | 2 |
 | 5 | 3 | 2 |
 | 10 | 5 | 5 |
 
-Jika tinggi ganjil, bagian putih mendapat satu baris lebih banyak karena pembulatan ke atas.
+Jika tinggi ganjil, bagian merah mendapat satu baris lebih banyak karena pembulatan ke atas.
 
-### Catatan
-- Di Windows, `aktifkanWarnaANSI()` dipanggil di awal program agar kode warna terbaca. Tanpanya, terminal lama menampilkan teks aneh seperti `[37;47m`.
+#### Catatan
+- `aktifkanWarnaANSI()` dipanggil di awal program agar kode warna terbaca di konsol Windows. Tanpanya, terminal lama menampilkan teks aneh seperti `[48;5;196m`.
 - Kolom bendera dibuat dari spasi berlatar warna sehingga tampil sebagai balok warna solid.
+- Bendera tampil baris demi baris sebagai animasi, dan latar layar dibuat gelap agar balok merah dan putih terlihat jelas.
 
 ---
 
-## 4. Author
+### 4. Author
 
-### Deskripsi
+#### Deskripsi
 Menampilkan daftar nama dan NIM anggota kelompok.
 
-### Cara kerja
-1. `bersihkanLayar()` membersihkan layar.
-2. Data dicetak dengan `printf` dalam bingkai judul.
+#### Cara kerja
+1. `layar()` membersihkan layar dan memasang tema warna teal di tengah layar.
+2. Data dicetak dengan `baris()` di dalam bingkai judul (`kotakJudul`).
 3. `tekanEnter()` menahan tampilan sampai pengguna menekan ENTER, lalu kembali ke menu utama.
 
 Tidak ada input atau perhitungan di program ini.
 
 ---
 
-## 5. Exit
+### 5. Exit
 
-### Deskripsi
+#### Deskripsi
 Menutup program.
 
-### Cara kerja
-Saat pengguna memilih 5, `main()` menampilkan "Terima kasih telah menggunakan program ini." Setelah itu kondisi `while (pilihan != 5)` tidak terpenuhi sehingga loop menu berhenti dan program selesai (`return 0`).
+#### Cara kerja
+Saat pengguna memilih 5, `main()` menampilkan "Terima kasih telah menggunakan program ini." dan "Sampai jumpa, (username)!" dengan efek mengetik. Setelah itu kondisi `while (pilihan != 5)` tidak terpenuhi sehingga loop menu berhenti. `keluarBersih()` mengembalikan warna terminal ke bawaan dan program selesai (`return 0`).
 
 ---
 
-## 6. Penitipan Hewan
+### 6. Penitipan Hewan
 
-### Deskripsi
+#### Deskripsi
 Sistem pengelolaan data hewan yang dititipkan, dengan operasi tambah, lihat, ubah, dan hapus (CRUD). Data disimpan ke file sehingga tetap ada setelah program ditutup.
 
-### Struktur data
+#### Struktur data
 | Field | Tipe | Isi |
 |-------|------|-----|
 | `nama` | `char[50]` | Nama hewan (juga dipakai sebagai kunci pencarian) |
@@ -256,7 +381,7 @@ Sistem pengelolaan data hewan yang dititipkan, dengan operasi tambah, lihat, uba
 
 Semua data ditampung di array `daftarHewan[100]`, dengan `jumlahHewan` sebagai penanda jumlah data terisi.
 
-### Fungsi yang terlibat
+#### Fungsi yang terlibat
 | Fungsi | Peran |
 |--------|-------|
 | `muatData()` | Dipanggil sekali di awal program, membaca `data_penitipan.dat` ke array |
@@ -265,7 +390,7 @@ Semua data ditampung di array `daftarHewan[100]`, dengan `jumlahHewan` sebagai p
 | `tambahData()`, `lihatData()`, `ubahData()`, `hapusData()` | Empat operasi utama |
 | `menuPenitipan()` | Submenu 1-5 |
 
-### Cara kerja tiap operasi
+#### Cara kerja tiap operasi
 
 **Tambah Data**
 ```
@@ -280,7 +405,7 @@ tampilkan total biaya = lamaTitip x 20000
 ```
 
 **Lihat Data**
-Mencetak tabel berisi semua data. Format `%-16.16s` membatasi dan merapikan lebar kolom, sehingga nama panjang dipotong dan kolom tetap lurus. Jika data kosong, tampil pesan "Belum ada data penitipan hewan."
+Mencetak tabel berisi semua data. Format `%-16.16s` membatasi dan merapikan lebar kolom, sehingga nama panjang dipotong dan kolom tetap lurus. Baris ditampilkan dengan warna selang-seling. Jika data kosong, tampil pesan "Belum ada data penitipan hewan."
 
 **Ubah Data**
 ```
@@ -303,7 +428,7 @@ jika ditemukan:
     simpanData()
 ```
 
-### Contoh tampilan Lihat Data
+#### Contoh tampilan Lihat Data
 ```
 +----+------------------+----------------+-----------------+---------------------------+---------------------------+
 | No | Nama Hewan       | Jenis Hewan    | Lama Titip (hr) | Waktu Titip               | Terakhir Update           |
@@ -312,34 +437,40 @@ jika ditemukan:
 +----+------------------+----------------+-----------------+---------------------------+---------------------------+
 ```
 
-### Perhitungan biaya
+#### Perhitungan biaya
 `total = lamaTitip x BIAYA_PER_HARI`. Contoh: 3 hari x Rp20.000 = **Rp60.000**. Perhitungan memakai tipe `long` untuk mencegah luapan angka.
 
-### Penyimpanan file
+#### Penyimpanan file
 - Format biner (`fwrite`/`fread`), bukan teks, sehingga tidak bisa dibaca di editor teks.
 - Jika file tidak bisa ditulis, muncul "Peringatan: data tidak dapat disimpan ke file." Data tetap ada selama program berjalan, tetapi hilang setelah ditutup. Solusinya: jalankan program dari folder yang boleh ditulis.
 
-### Batasan yang perlu diketahui
+#### Batasan yang perlu diketahui
 - Pencarian nama **peka huruf besar/kecil** ("Mimi" berbeda dari "mimi").
 - Jika ada dua hewan bernama sama, yang diubah atau dihapus adalah yang pertama ditemukan.
 - Kapasitas maksimum 100 data.
+- Ubah Data hanya mengubah lama titip. Waktu titip tetap, sedangkan waktu update terakhir diperbarui.
 
 ---
 
-## 7. Fungsi Bantu yang Dipakai Bersama
+## Fungsi Bantu yang Dipakai Bersama
 
 | Fungsi | Dipakai oleh | Peran |
 |--------|--------------|-------|
 | `bacaAngka(pesan, min, maks)` | Semua menu | Membaca angka dengan validasi rentang. Memakai `fgets` + `strtol` agar input huruf tidak membuat program berulang tanpa henti |
-| `bacaTeks(pesan, tujuan, ukuran)` | Rumah Pola, Gunting Batu Kertas, Penitipan | Membaca satu baris teks dan menghapus karakter baris baru |
-| `bersihkanLayar()` | Semua menu | `cls` di Windows, `clear` di Linux/Mac |
-| `tekanEnter()` | Author, Penitipan | Menahan layar sampai ENTER ditekan |
+| `bacaTeks(pesan, tujuan, ukuran)` | Login, Rumah Pola, Gunting Batu Kertas, Penitipan | Membaca satu baris teks dan menghapus karakter baris baru |
+| `bacaPassword(pesan, tujuan, ukuran)` | Login | Membaca password dengan tampilan `*` |
+| `layar(tema, tinggi, lebar)` | Semua menu | Memasang tema warna, membersihkan layar dengan warna latar, dan menghitung margin agar blok tampil di tengah |
+| `baris()`, `barisTengah()`, `barisKosong()` | Semua menu | Mencetak baris dengan margin tengah |
+| `kotakJudul()`, `isiKotak()`, `garisKotak()` | Menu utama, login, submenu | Mencetak kotak bergaya bintang |
+| `tekanEnter()` | Gunting Batu Kertas, Author, Penitipan | Menahan layar sampai ENTER ditekan |
 | `waktuSekarang()` | Penitipan | Mengisi string dengan waktu saat ini |
-| `aktifkanWarnaANSI()` | Bendera | Mengaktifkan dukungan warna ANSI di Windows |
+| `aktifkanWarnaANSI()` | Seluruh program | Mengaktifkan dukungan warna ANSI di konsol Windows |
+| `ukuranTerminal()` | `layar()`, Rumah Pola, Bendera | Membaca jumlah kolom dan baris jendela terminal |
+| `efekKetik()`, `animasiSpinner()`, `barLoading()`, `jeda()` | Splash, login, dan beberapa menu | Animasi dan penundaan |
 
 ---
 
-## 8. Alur Keseluruhan
+## Alur Keseluruhan
 
 ### Alur utama program
 ```
@@ -347,6 +478,8 @@ main
  ├─ srand(time(NULL))          siapkan pengacak angka
  ├─ aktifkanWarnaANSI()        aktifkan warna (Windows)
  ├─ muatData()                 baca data lama dari data_penitipan.dat
+ ├─ splashScreen()             animasi pembuka
+ ├─ login()                    gagal 3 kali -> program berhenti
  └─ loop menu utama (berulang selama pilihan != 5)
      ├─ 1 Rumah Pola
      ├─ 2 Gunting Batu Kertas
@@ -358,6 +491,10 @@ main
 
 ### Alur tiap menu
 ```
+0 Login
+   └─ baca username -> baca password -> cekAkun()
+      -> cocok: menu utama / salah: ulangi (maks. 3 kali)
+
 1 Rumah Pola
    └─ baca tinggi -> baca bahan -> gambarRumah()
       -> tanya (U = ulang / X = kembali ke menu utama)
@@ -369,7 +506,7 @@ main
       (berhenti saat memilih 9 / X / keluar -> tampilkan skor akhir)
 
 3 Bendera
-   └─ baca tinggi -> hitung batasPutih -> cetak baris putih lalu merah
+   └─ baca tinggi -> hitung batasMerah -> cetak baris merah lalu putih
       -> tanya (U = ulang / X = kembali ke menu utama)
 
 4 Author
@@ -397,6 +534,14 @@ main
         |  muatData()      |  baca data_penitipan.dat
         +--------+---------+
                  |
+        +--------v---------+
+        |  splashScreen()  |  animasi pembuka
+        +--------+---------+
+                 |
+        +--------v---------+   gagal 3 kali
+        |  login()         +-----------------> SELESAI
+        +--------+---------+
+                 | berhasil
         +--------v---------+
         |  Tampilkan menu  |<------------------------------+
         |  baca pilihan    |                               |
@@ -426,5 +571,8 @@ Khusus Penitipan Hewan:
 
 ### Ringkasan
 - Program berjalan dalam **satu loop menu utama** yang hanya berhenti saat memilih 5.
+- Pengguna harus **login** dulu sebelum masuk ke loop menu utama.
 - Setiap program menu bersifat mandiri. Setelah selesai, kendali selalu kembali ke menu utama.
 - Hanya program **Penitipan Hewan** yang menyimpan data ke file. Program lain hanya memproses input dan menampilkan hasil di layar.
+
+---
