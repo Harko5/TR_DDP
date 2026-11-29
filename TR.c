@@ -263,8 +263,8 @@ void bendera(void) {
 void author(void) {
     bersihkanLayar();
     printf("================= THE AUTHOR ===================\n\n");
-    printf("                         NAMA    : -\n");
-    printf("                         NIM     : -\n\n");
+    printf("Harta Arayko: -\n");
+    printf("672023083: -\n\n");
     printf("                         NAMA    : -\n");
     printf("                         NIM     : -\n\n");
     printf("                         NAMA    : -\n");
