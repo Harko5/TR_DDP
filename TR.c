@@ -403,11 +403,11 @@ int main(void) {
         printf("*                     KELOMPOK                       *\n");
         printf("******************************************************\n");
         printf("Menu :\n");
-        printf("1. Rumah Pola (wajib)\n");
+        printf("1. Rumah Pola\n");
         printf("2. Gunting Batu Kertas\n");
-        printf("3. Bendera (wajib)\n");
-        printf("4. Author (wajib)\n");
-        printf("5. Exit (wajib)\n");
+        printf("3. Bendera\n");
+        printf("4. Author\n");
+        printf("5. Exit\n");
         printf("6. Penitipan Hewan\n");
         printf("******************************************************\n");
         pilihan = bacaAngka("Pilihan : ", 1, 6);
