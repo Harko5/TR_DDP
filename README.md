@@ -56,8 +56,7 @@ Untuk menambah atau mengubah akun, edit array `DAFTAR_AKUN` di `TR.c`:
 
 ```c
 static const Akun DAFTAR_AKUN[] = {
-    {"admin",    "admin123"},
-    {"kelompok", "12345"}
+    {"admin",    "admin123"}
 };
 ```
 
