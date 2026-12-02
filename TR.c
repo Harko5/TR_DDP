@@ -629,8 +629,8 @@ void author(void) {
     baris("%sSenoaji Ibnu A", T->aksen);
     baris("%s672022323", T->aksen);
     barisKosong();
-    baris("Kristalenta Kristalenta");
-    baris("672021103");
+    baris("%sKristalenta Kristalenta", T->aksen);
+    baris("%s672021103", T->aksen);
     barisKosong();
     baris("                 NAMA    : -");
     baris("                 NIM     : -");
