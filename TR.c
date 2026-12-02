@@ -632,8 +632,8 @@ void author(void) {
     baris("%sKristalenta Kristalenta", T->aksen);
     baris("%s672021103", T->aksen);
     barisKosong();
-    baris("                 NAMA    : -");
-    baris("                 NIM     : -");
+    baris("%sGladly Krisfort S", T->aksen);
+    baris("%s672026090", T->aksen);
     barisKosong();
     garisKotak();
     tekanEnter();
